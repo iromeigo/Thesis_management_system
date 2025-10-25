@@ -137,16 +137,5 @@ Thesis_Management_System/
 - 分页设置
 - 会话配置
 
-## 许可证
 
-本项目采用 MIT 许可证。
 
-## 贡献
-
-欢迎提交 Issue 和 Pull Request 来改进这个项目。
-
-## 联系方式
-
-如有问题，请通过以下方式联系：
-- 提交 Issue
-- 发送邮件至：[your-email@example.com]
