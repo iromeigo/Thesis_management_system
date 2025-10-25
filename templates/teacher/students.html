@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}我的学生 - 教师{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>我的学生</h2>
+    {% if students %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>学号</th>
+                    <th>姓名</th>
+                    <th>班级</th>
+                    <th>年级</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.student_no }}</td>
+                    <td>{{ s.username }}</td>
+                    <td>{{ s.class_info.name if s.class_info else '-' }}</td>
+                    <td>{{ s.grade.name if s.grade else '-' }}</td>
+                    <td>
+                        <a href="{{ url_for('teacher.papers') }}?student_no={{ s.student_no }}" class="btn btn-sm btn-primary">查看论文</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">暂无分配学生</p>
+    {% endif %}
+</div>
+{% endblock %}

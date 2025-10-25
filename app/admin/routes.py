@@ -1,4 +1,4 @@
-from flask import render_template, redirect, url_for, flash, request, session, send_from_directory
+from flask import render_template, redirect, url_for, flash, request, session, send_from_directory, current_app, send_file, abort
 from werkzeug.utils import secure_filename
 from app import db
 from app.models import Admin, Teacher, Student, Notice, ProcessStatus, Class, Grade, NativePlace, Paper, Comment, Guide
@@ -124,14 +124,24 @@ def add_user():
 @admin_required
 def edit_user(user_id):
     user_type = request.args.get('type', 'student')
-    
+
+    # 支持 type='all' 的情况：尝试 Student，再尝试 Teacher
     if user_type == 'student':
         user = Student.query.get_or_404(user_id)
     elif user_type == 'teacher':
         user = Teacher.query.get_or_404(user_id)
     else:
-        flash('无效的用户类型', 'error')
-        return redirect(url_for('admin.users'))
+        # 尝试按学生查找
+        user = Student.query.get(user_id)
+        if user:
+            user_type = 'student'
+        else:
+            user = Teacher.query.get(user_id)
+            if user:
+                user_type = 'teacher'
+        if not user:
+            flash('无效的用户类型或用户不存在', 'error')
+            return redirect(url_for('admin.users'))
     
     if request.method == 'POST':
         user.username = request.form.get('username')
@@ -169,15 +179,18 @@ def edit_user(user_id):
 @admin_required
 def delete_user(user_id):
     user_type = request.args.get('type', 'student')
-    
+
     if user_type == 'student':
         user = Student.query.get_or_404(user_id)
     elif user_type == 'teacher':
         user = Teacher.query.get_or_404(user_id)
     else:
-        flash('无效的用户类型', 'error')
-        return redirect(url_for('admin.users'))
-    
+        user = Student.query.get(user_id)
+        if user:
+            user_type = 'student'
+        else:
+            user = Teacher.query.get_or_404(user_id)
+
     db.session.delete(user)
     db.session.commit()
     flash('用户删除成功', 'success')
@@ -269,6 +282,58 @@ def papers():
     papers = Paper.query.order_by(Paper.upload_time.desc()).paginate(
         page=page, per_page=10, error_out=False)
     return render_template('admin/papers.html', papers=papers)
+
+
+@bp.route('/paper/<int:paper_id>')
+@admin_required
+def view_paper(paper_id):
+    paper = Paper.query.get_or_404(paper_id)
+    # 获取该论文的所有批阅记录
+    comments = Comment.query.filter_by(paper_id=paper_id).order_by(
+        Comment.create_time.desc()).all()
+    # 获取学生与教师信息（关系在models中已定义）
+    student = Student.query.filter_by(student_no=paper.student_no).first()
+    teacher = Teacher.query.filter_by(teacher_no=paper.teacher_no).first()
+    return render_template('admin/view_paper.html', paper=paper, comments=comments, student=student, teacher=teacher)
+
+
+@bp.route('/download_paper/<int:paper_id>')
+@admin_required
+def download_paper(paper_id):
+    paper = Paper.query.get_or_404(paper_id)
+    raw_path = paper.save_path or ''
+
+    # try direct absolute path first
+    candidates = []
+    if os.path.isabs(raw_path):
+        candidates.append(raw_path)
+    else:
+        # relative to app root
+        candidates.append(os.path.join(current_app.root_path, raw_path.lstrip('/\\')))
+        # also try static folder
+        candidates.append(os.path.join(current_app.root_path, 'static', raw_path.lstrip('/\\')))
+
+    # normalize and check existence
+    found = None
+    for p in candidates:
+        try:
+            if p and os.path.exists(p):
+                found = p
+                break
+        except Exception:
+            continue
+
+    if not found:
+        flash('论文文件未找到，无法下载', 'error')
+        return redirect(url_for('admin.view_paper', paper_id=paper_id))
+
+    # send the found file
+    try:
+        return send_file(found, as_attachment=True)
+    except Exception as e:
+        current_app.logger.exception('下载文件失败: %s', e)
+        flash('下载文件时出错', 'error')
+        return redirect(url_for('admin.view_paper', paper_id=paper_id))
 
 @bp.route('/comments')
 @admin_required

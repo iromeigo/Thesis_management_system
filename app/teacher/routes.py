@@ -148,8 +148,11 @@ def upload_guide():
 def papers():
     teacher_no = session.get('user_no')
     page = request.args.get('page', 1, type=int)
-    papers = Paper.query.filter_by(teacher_no=teacher_no).order_by(
-        Paper.upload_time.desc()).paginate(page=page, per_page=10, error_out=False)
+    student_no = request.args.get('student_no')
+    query = Paper.query.filter_by(teacher_no=teacher_no)
+    if student_no:
+        query = query.filter_by(student_no=student_no)
+    papers = query.order_by(Paper.upload_time.desc()).paginate(page=page, per_page=10, error_out=False)
     return render_template('teacher/papers.html', papers=papers)
 
 @bp.route('/review_paper/<int:paper_id>', methods=['GET', 'POST'])

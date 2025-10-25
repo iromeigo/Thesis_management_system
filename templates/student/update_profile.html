@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}修改个人信息 - 学生{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user-edit"></i> 修改个人信息</h2>
+    <a href="{{ url_for('student.profile') }}" class="btn btn-secondary">返回</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">姓名</label>
+                        <input type="text" class="form-control" id="username" name="username" value="{{ student.username }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="sex" class="form-label">性别</label>
+                        <select class="form-select" id="sex" name="sex">
+                            <option value="">请选择</option>
+                            <option value="男" {% if student.sex == '男' %}selected{% endif %}>男</option>
+                            <option value="女" {% if student.sex == '女' %}selected{% endif %}>女</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="birth" class="form-label">生日</label>
+                        <input type="text" class="form-control" id="birth" name="birth" value="{{ student.birth }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="native_place_id" class="form-label">籍贯（ID）</label>
+                        <input type="number" class="form-control" id="native_place_id" name="native_place_id" value="{{ student.native_place_id or '' }}">
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button class="btn btn-primary" type="submit">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

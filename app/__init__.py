@@ -38,8 +38,8 @@ def create_app(config_class=Config):
         os.makedirs(app.config['UPLOAD_FOLDER'])
     
 
-    print('Registered blueprints:', app.blueprints.keys())
-    print('URL map:', app.url_map)
+    # print('Registered blueprints:', app.blueprints.keys())
+    # print('URL map:', app.url_map)
 
     return app
 

@@ -18,7 +18,7 @@
                 <h5>通知信息</h5>
             </div>
             <div class="card-body">
-                <form method="POST">
+                <form method="POST" id="noticeForm" onsubmit="if(window.noticeEditor){ document.querySelector('#content').value = window.noticeEditor.getData(); }">
                     <div class="mb-3">
                         <label for="title" class="form-label">通知标题 <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="title" name="title" required>
@@ -47,22 +47,17 @@
         </div>
     </div>
 </div>
-<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<script src="https://cdn.ckeditor.com/4.24.0/standard/ckeditor.js"></script>
 <script>
-    // CKEditor 5的初始化方式（使用ClassicEditor.create）
+    // 使用 CKEditor 4 替换 textarea，提交表单时内容会自动同步
     document.addEventListener('DOMContentLoaded', function() {
-        ClassicEditor
-            .create(document.querySelector('#content'), {
-                // 配置项（对应你原来的需求）
-                height: 350,  // 编辑器高度
-                resizeEnabled: true  // 允许调整大小（CKEditor 5中属性名是驼峰式）
-            })
-            .then(editor => {
-                console.log('CKEditor初始化成功', editor);
-            })
-            .catch(error => {
-                console.error('CKEditor初始化失败：', error);  // 打印错误信息，方便调试
-            });
+        if (window.CKEDITOR) {
+            try {
+                CKEDITOR.replace('content', {height: 350});
+            } catch (e) {
+                console.error('CKEditor 初始化失败', e);
+            }
+        }
     });
 </script>
 {% endblock %}

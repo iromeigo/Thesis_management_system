@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}编辑用户 - 管理员{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user-edit"></i> 编辑用户</h2>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">返回</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    <input type="hidden" name="user_type" value="{{ user_type }}">
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">姓名</label>
+                        <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="text" class="form-control" id="password" name="password" value="{{ user.password }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="sex" class="form-label">性别</label>
+                        <select class="form-select" id="sex" name="sex">
+                            <option value="">请选择</option>
+                            <option value="男" {% if user.sex == '男' %}selected{% endif %}>男</option>
+                            <option value="女" {% if user.sex == '女' %}selected{% endif %}>女</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="birth" class="form-label">生日</label>
+                        <input type="text" class="form-control" id="birth" name="birth" value="{{ user.birth }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="native_place_id" class="form-label">籍贯</label>
+                        <select class="form-select" id="native_place_id" name="native_place_id">
+                            <option value="">请选择</option>
+                            {% for place in native_places %}
+                            <option value="{{ place.id }}" {% if user.native_place_id == place.id %}selected{% endif %}>{{ place.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    {% if user_type == 'student' %}
+                    <hr>
+                    <h5>学生信息</h5>
+                    <div class="mb-3">
+                        <label for="student_no" class="form-label">学号</label>
+                        <input type="text" class="form-control" id="student_no" name="student_no" value="{{ user.student_no }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="class_id" class="form-label">班级</label>
+                        <select class="form-select" id="class_id" name="class_id">
+                            <option value="">请选择</option>
+                            {% for class_item in classes %}
+                            <option value="{{ class_item.id }}" {% if user.class_id == class_item.id %}selected{% endif %}>{{ class_item.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="grade_id" class="form-label">年级</label>
+                        <select class="form-select" id="grade_id" name="grade_id">
+                            <option value="">请选择</option>
+                            {% for grade in grades %}
+                            <option value="{{ grade.id }}" {% if user.grade_id == grade.id %}selected{% endif %}>{{ grade.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="teacher_id" class="form-label">指导教师</label>
+                        <select class="form-select" id="teacher_id" name="teacher_id">
+                            <option value="">请选择</option>
+                            {% for t in teachers %}
+                            <option value="{{ t.id }}" {% if user.teacher_id == t.id %}selected{% endif %}>{{ t.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% elif user_type == 'teacher' %}
+                    <hr>
+                    <h5>教师信息</h5>
+                    <div class="mb-3">
+                        <label for="teacher_no" class="form-label">教师编号</label>
+                        <input type="text" class="form-control" id="teacher_no" name="teacher_no" value="{{ user.teacher_no }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="descs" class="form-label">简介</label>
+                        <textarea class="form-control" id="descs" name="descs" rows="3">{{ user.descs }}</textarea>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-end">
+                        <button class="btn btn-primary" type="submit">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

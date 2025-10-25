@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}编辑通知 - 管理员{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/47.0.0/ckeditor5.css" />
+<!-- 使用 CKEditor 4 标准版，避免 CKEditor5 CDN 版本兼容/404 问题 -->
 <div class="container mt-4">
     <h2>编辑通知</h2>
-    <form method="post">
+    <form method="post" id="noticeEditForm" onsubmit="if(window.noticeEditor){ document.querySelector('#content').value = window.noticeEditor.getData(); }">
         <div class="mb-3">
             <label for="title" class="form-label">通知标题</label>
             <input type="text" class="form-control" id="title" name="title" required value="{{ notice.title }}">
@@ -22,22 +22,22 @@
     </form>
 </div>
 
-<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<script src="https://cdn.ckeditor.com/4.24.0/standard/ckeditor.js"></script>
 <script>
-    // CKEditor 5的初始化方式（使用ClassicEditor.create）
     document.addEventListener('DOMContentLoaded', function() {
-        ClassicEditor
-            .create(document.querySelector('#content'), {
-                // 配置项（对应你原来的需求）
-                height: 350,  // 编辑器高度
-                resizeEnabled: true  // 允许调整大小（CKEditor 5中属性名是驼峰式）
-            })
-            .then(editor => {
-                console.log('CKEditor初始化成功', editor);
-            })
-            .catch(error => {
-                console.error('CKEditor初始化失败：', error);  // 打印错误信息，方便调试
+        if (window.CKEDITOR) {
+            try {
+                CKEDITOR.replace('content', {height:350});
+            } catch (e) {
+                console.error('CKEditor 初始化失败', e);
+            }
+        }
+        var form = document.getElementById('noticeEditForm');
+        if(form){
+            form.addEventListener('submit', function(){
+                // CKEditor4 会自动把内容同步回 textarea
             });
+        }
     });
 </script>
 {% endblock %}

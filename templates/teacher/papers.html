@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}我的学生论文 - 教师{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>我的学生论文</h2>
+    {% if papers.items %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>论文名称</th>
+                    <th>学生姓名</th>
+                    <th>学号</th>
+                    <th>上传时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for paper in papers.items %}
+                <tr>
+                    <td>{{ paper.paper_name }}</td>
+                    <td>{{ paper.student.username if paper.student else '' }}</td>
+                    <td>{{ paper.student_no }}</td>
+                    <td>{{ paper.upload_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <a href="{{ url_for('teacher.review_paper', paper_id=paper.id) }}" class="btn btn-sm btn-primary">查看/批阅</a>
+                        <a href="{{ url_for('student.download_paper', paper_id=paper.id) }}" class="btn btn-sm btn-success">下载</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">暂无学生论文</p>
+    {% endif %}
+
+    {% if papers.pages > 1 %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if papers.has_prev %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('teacher.papers', page=papers.prev_num) }}">上一页</a></li>
+            {% endif %}
+            {% for page_num in papers.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num != papers.page %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('teacher.papers', page=page_num) }}">{{ page_num }}</a></li>
+                    {% else %}
+                    <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                    {% endif %}
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            {% if papers.has_next %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('teacher.papers', page=papers.next_num) }}">下一页</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
